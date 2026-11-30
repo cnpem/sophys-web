@@ -1,5 +1,22 @@
 # @sophys-web/spu-ui
 
+## 0.7.0
+
+### Minor Changes
+
+- 8175ce5: Adding 'sampleType' ('sample' or 'buffer') to setup2 store and acquisition plans.
+- c209d75: Sync the sample card UI based on the type monitored via websocket.
+  Samples in the store that are not compatible with the current card type will be removed from the store and the UI will be updated accordingly. This focus on representing the state of the cards in the sample environment and not the database. The state update is triggered by a bluesky plan "Detect cards" that checks the sample environment and updates the card names and types based on a QR code scan in each of the physical cards.
+- 945d94c: Refactor "Upload" (csv) form adding standardOption (cleaning) and tecanAspireVolume to the csv schema and example file.
+  Removes the components related to the cleaning step of the form, as this input is now in the csv file.
+
+### Patch Changes
+
+- b29bcfa: Removes the "custom" cleaning option from setup1 complete acquisition plan schema, forms and csv parsing.
+- 8d420e6: Changing "move inside sample" actions for "align sample", that triggers the same plan, as expected in the server.
+- Updated dependencies [e834ce5]
+  - @sophys-web/widgets@0.9.0
+
 ## 0.6.2
 
 ### Patch Changes

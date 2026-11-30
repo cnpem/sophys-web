@@ -1,5 +1,11 @@
 # @sophys-web/widgets
 
+## 0.9.0
+
+### Minor Changes
+
+- e834ce5: Add ClearQueue widget to CompactQueue widget.
+
 ## 0.8.0
 
 ### Minor Changes

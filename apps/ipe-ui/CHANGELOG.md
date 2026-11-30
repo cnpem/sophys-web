@@ -1,5 +1,12 @@
 # @sophys-web/ipe-ui
 
+## 0.1.3
+
+### Patch Changes
+
+- Updated dependencies [e834ce5]
+  - @sophys-web/widgets@0.9.0
+
 ## 0.1.2
 
 ### Patch Changes
