@@ -271,7 +271,15 @@ export const useSampleStoreCard = (
       // The store may contain samples for other cards.
       if (parsed.data.card !== cardIndex) continue;
 
-      if (cardType && parsed.data.type !== cardType) {
+      if (status === "CardNotFound" || status === "NameNotFound") {
+        toast.error(`Unrecognized card for index ${cardIndex}: ${status}.`, {
+          description: `Record for sample ID ${id} will be removed from store.`,
+        });
+        mismatchedIds.push(id);
+        continue;
+      }
+
+      if (!cardType || parsed.data.type !== cardType) {
         toast.error("Invalid sample ID.", {
           description: `Sample ID ${id} has type ${parsed.data.type}, which does not match the card type ${cardType}. Sample will be removed from store.`,
         });
