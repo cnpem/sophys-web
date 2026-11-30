@@ -1,5 +1,12 @@
 # @sophys-web/qua-ui
 
+## 0.9.1
+
+### Patch Changes
+
+- Updated dependencies [e834ce5]
+  - @sophys-web/widgets@0.9.0
+
 ## 0.9.0
 
 ### Minor Changes
