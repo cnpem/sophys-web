@@ -34,8 +34,8 @@ import {
 } from "@sophys-web/widgets/form-components/info-tooltip";
 import type { Sample } from "../store/setup1/use-sample-store";
 import {
-  cleaningOptions,
   sampleTypeOptions,
+  standardCleaningOptions,
   trayColumns,
   trayOptions,
   trayRows,
@@ -95,7 +95,7 @@ export const planSchema = z.object({
   measureUvNumber: z.coerce.number().int().min(0).optional(),
   temperature: z.coerce.number().positive().optional(),
   setTemperature: z.boolean().optional(),
-  standardOption: z.enum(cleaningOptions).optional(),
+  standardOption: z.enum(standardCleaningOptions).optional(),
   agentsList: z.array(z.string()).optional(),
   agentsDuration: z.array(z.coerce.number().positive()).optional(),
   motionSpeed: motionSpeedSchema.optional(),
@@ -485,15 +485,13 @@ export function CompleteAcquisitionForm({
                   )}
                 </SelectTrigger>
                 <SelectContent>
-                  {cleaningOptions
-                    .filter((option) => option !== "custom")
-                    .map((option) => {
-                      return (
-                        <SelectItem key={option} value={option}>
-                          {option}
-                        </SelectItem>
-                      );
-                    })}
+                  {standardCleaningOptions.map((option) => {
+                    return (
+                      <SelectItem key={option} value={option}>
+                        {option}
+                      </SelectItem>
+                    );
+                  })}
                 </SelectContent>
               </Select>
             </Field>

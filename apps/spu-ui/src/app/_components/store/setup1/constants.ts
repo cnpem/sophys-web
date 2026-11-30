@@ -15,7 +15,6 @@ export const trayColumns = [
 export const trayRows = ["A", "B", "C", "D", "E", "F", "G", "H"] as const;
 export const trayOptions = ["Tray1", "Tray2"] as const;
 export const sampleTypeOptions = ["buffer", "sample"] as const;
-export const cleaningOptions = ["light", "normal", "heavy", "custom"] as const;
 export const standardCleaningOptions = ["light", "normal", "heavy"] as const;
 export const cleaningAgents = ["Air", "Water", "Agent1", "Agent2"] as const;
 export const loadVolumeOptions = ["80", "100"] as const;
