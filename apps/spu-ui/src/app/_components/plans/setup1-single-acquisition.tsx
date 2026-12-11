@@ -57,6 +57,7 @@ const planSchema = z.object({
   setTemperature: z.boolean().optional(),
   usePimega: z.boolean().optional(),
   usePicolo: z.boolean().optional(),
+  takeCapillaryPhoto: z.boolean().optional(),
   metadata: z.record(z.string()).optional(),
 });
 
@@ -120,6 +121,7 @@ const defaultValues: z.infer<typeof planSchema> = {
   setTemperature: false,
   usePicolo: true,
   usePimega: true,
+  takeCapillaryPhoto: true,
   metadata: {},
 };
 
@@ -191,7 +193,7 @@ function SingleAcquisitionForm({
         onSubmit={form.handleSubmit(onSubmit)}
         className={cn("space-y-8", className)}
       >
-        <div className="grid grid-cols-3 gap-8">
+        <div className="grid grid-cols-2 gap-3">
           <FormField
             control={form.control}
             name="sampleType"
@@ -353,6 +355,30 @@ function SingleAcquisitionForm({
                 <FormLabel>Proposal</FormLabel>
                 <FormControl>
                   <Input {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="takeCapillaryPhoto"
+            render={({ field }) => (
+              <FormItem className="">
+                <div className="inline-flex gap-1">
+                  <FormLabel>Take Capillary Photo</FormLabel>
+                </div>
+                <FormControl>
+                  <div className="flex items-center space-y-0 rounded-lg border p-2 align-middle">
+                    <Label className="text-slate-500">
+                      {field.value ? "Yes" : "No"}
+                    </Label>
+                    <Switch
+                      checked={field.value ?? false}
+                      className="ml-auto"
+                      onCheckedChange={field.onChange}
+                    />
+                  </div>
                 </FormControl>
                 <FormMessage />
               </FormItem>
