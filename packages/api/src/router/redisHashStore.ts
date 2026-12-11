@@ -227,6 +227,33 @@ export const redisHashStore = {
         );
       }
     }),
+  deleteStoreFields: redisContextProcedure
+    .input(
+      z.object({
+        storeInstanceName: z.string(),
+        fieldKeys: z.array(z.string()),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const fullRedisKey = getAppStoreRedisKey(input.storeInstanceName);
+      console.log(
+        `[Redis App Store Router] deleteStoreFields for key: ${fullRedisKey}, fields: ${input.fieldKeys.join(", ")}`,
+      );
+      try {
+        const client = ctx.redisClient;
+        const multi = client
+          .multi()
+          .hDel(fullRedisKey, input.fieldKeys) // delete the specified fields
+          .hSet(fullRedisKey, "etag", nanoid());
+        await multi.execTyped();
+        return true; // returns true if fields were deleted
+      } catch (e) {
+        handleRedisError(
+          e,
+          `Failed to delete fields ${input.fieldKeys.join(", ")} for instance ${input.storeInstanceName}`,
+        );
+      }
+    }),
   /** deleteStoreInstance deletes the entire HASH store instance */
   deleteStoreInstance: redisContextProcedure
     .input(

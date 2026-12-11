@@ -140,6 +140,19 @@ export function useStore<TSchema extends z.ZodType<unknown>>({
     },
   });
 
+  const deleteFieldsMutation = api.store.deleteStoreFields.useMutation({
+    onSuccess: async () => {
+      await utils.store.getStore.invalidate({ storeInstanceName });
+    },
+    onError: (e) => {
+      console.error("[useStore] Error deleting fields", e);
+      toast.error("Failed to delete fields", {
+        description: e.message,
+        closeButton: true,
+      });
+    },
+  });
+
   const cleanStoreMutation = api.store.deleteStoreInstance.useMutation({
     onSuccess: async () => {
       await utils.store.getStore.invalidate({ storeInstanceName });
@@ -213,6 +226,15 @@ export function useStore<TSchema extends z.ZodType<unknown>>({
     [deleteFieldMutation, storeInstanceName],
   );
 
+  const deleteMultipleSamples = useCallback(
+    (sampleIds: string[]) =>
+      deleteFieldsMutation.mutateAsync({
+        storeInstanceName,
+        fieldKeys: sampleIds,
+      }),
+    [deleteFieldsMutation, storeInstanceName],
+  );
+
   const clearStore = useCallback(
     () => cleanStoreMutation.mutateAsync({ storeInstanceName }),
     [cleanStoreMutation, storeInstanceName],
@@ -229,6 +251,7 @@ export function useStore<TSchema extends z.ZodType<unknown>>({
     setMultipleSamples,
     getSample,
     deleteSample,
+    deleteMultipleSamples,
     clearStore,
     isFetching,
   };

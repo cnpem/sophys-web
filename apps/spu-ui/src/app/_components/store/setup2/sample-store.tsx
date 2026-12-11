@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { Trash2Icon } from "lucide-react";
 import { cn } from "@sophys-web/ui";
 import {
   Accordion,
@@ -6,6 +7,14 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@sophys-web/ui/accordion";
+import { Button } from "@sophys-web/ui/button";
+import { Spinner } from "@sophys-web/ui/spinner";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@sophys-web/ui/tooltip";
+import { InfoTooltip } from "@sophys-web/widgets/form-components/info-tooltip";
 import type { cardModes } from "./constants";
 import { PickCardButtonForm } from "../../plans/setup2-pick-card-by-index-form";
 import {
@@ -243,7 +252,15 @@ function SampleTypeLegend() {
 function SampleCardAccordionItem({ ...props }: SampleCardAccordionItemProps) {
   const cardIndex = props.value;
 
-  const { cardType, cardName, cardStatus } = useSampleStoreCard(cardIndex);
+  const {
+    cardType,
+    cardName,
+    cardStatus,
+    deleteCardSamples,
+    isPending,
+    mismatchedSampleIds,
+    isStoreMismatch,
+  } = useSampleStoreCard(cardIndex);
 
   return (
     <AccordionItem className="border-b" {...props}>
@@ -251,27 +268,64 @@ function SampleCardAccordionItem({ ...props }: SampleCardAccordionItemProps) {
         className={cn(
           "space-x-2 truncate",
           cardStatus === "CardNotFound" && "text-muted-foreground",
+          isStoreMismatch && "text-destructive",
         )}
       >
         {`Card ${cardIndex}: `}
         <span>
-          {cardStatus === "CardNotFound" && "Card not found"}
-          {cardStatus === "NameNotFound" && "Not identified"}
           {cardStatus === "Identified" && cardName}
+          {cardStatus === "CardNotFound" && "Not found"}
+          {cardStatus === "NameNotFound" && "Not identified"}
         </span>
+        {isStoreMismatch && (
+          <InfoTooltip variant="destructive">
+            <div className="mb-2 flex flex-col gap-1">
+              <p className="font-semibold">
+                {`Store mismatch for card ${cardIndex} type ${cardType ?? "unknown"}:`}
+              </p>
+              <p className="whitespace-pre-line">
+                {`The following sample IDs are not compatible with the current card type:`}
+              </p>
+              <ul className="list-disc pl-4">
+                {mismatchedSampleIds.map((id) => (
+                  <li key={id}>{id}</li>
+                ))}
+              </ul>
+              <p className="whitespace-pre-line">
+                {`Please check the cards or delete the sample records.`}
+              </p>
+            </div>
+          </InfoTooltip>
+        )}
       </AccordionTrigger>
       <AccordionContent className="my-2 flex w-full flex-col space-y-2">
-        <div className="flex flex-row items-center gap-1">
+        <div className="flex flex-row items-center justify-between gap-1">
           <PickCardButtonForm
             key={`pick-card-${cardIndex}-${cardType}`} // force re-render when cardType changes
             cardMode={cardType}
             index={cardIndex}
-            variant={"outline"}
+            variant={"ghost"}
             disabled={cardStatus === "CardNotFound"}
           />
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                className="text-destructive justify-end align-middle"
+                onClick={deleteCardSamples}
+                disabled={isPending}
+              >
+                {!isPending && <Trash2Icon />}
+                {isPending && <Spinner />}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>Delete Card Samples</p>
+            </TooltipContent>
+          </Tooltip>
         </div>
 
-        <SampleCardItems cardIndex={cardIndex} type={cardType ?? "standard"} />
+        <SampleCardItems cardIndex={cardIndex} type={cardType ?? "capillary"} />
         <SampleTypeLegend />
       </AccordionContent>
     </AccordionItem>
