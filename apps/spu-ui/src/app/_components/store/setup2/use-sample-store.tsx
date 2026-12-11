@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useMemo } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { useStore } from "@sophys-web/api-client/hooks";
@@ -215,9 +215,13 @@ type SampleRecord = Record<
 
 interface UseSampleStoreCard {
   cardName: string | undefined;
-  cardStatus: "CardNotFound" | "NameNotFound" | "Identified" | "StoreMismatch";
+  cardStatus: "CardNotFound" | "NameNotFound" | "Identified";
   samples: SampleRecord;
   cardType: z.infer<typeof validCardType> | undefined;
+  mismatchedSampleIds: string[];
+  deleteCardSamples: () => void;
+  isPending: boolean;
+  isStoreMismatch: boolean;
 }
 
 function parseCardTypeFromCardName(
@@ -237,32 +241,32 @@ export const useSampleStoreCard = (
   const pvName = `SPU:B:YASKAWA01:Card${cardIndex}_RBV`;
   const pvData = usePvData(pvName);
 
-  const pendingDeleteSamples = useRef(new Set<string>());
-
   const cardName = pvData?.text ?? undefined;
   const status = getCardNameStatus(cardName);
-  const cardType = parseCardTypeFromCardName(cardName);
+  const cardTypeDetected = parseCardTypeFromCardName(cardName);
 
-  const { storeData, deleteSample } = useSampleStore();
+  const { storeData, deleteMultipleSamples, isPending } = useSampleStore();
 
   // Memoized computation of samples and mismatched IDs
   // 1. Parse the sample IDs in the store
   // 2. Filter out samples that do not belong to the current card
   // 3. Check if the sample type matches the card type and collect mismatched IDs for deletion
   // 4. Return the valid samples and the list of mismatched IDs
-  const { samples, mismatchedIds } = useMemo<{
+  const { samples, mismatchedIds, cardTypeFromStore } = useMemo<{
     samples: SampleRecord;
     mismatchedIds: string[];
+    cardTypeFromStore: z.infer<typeof validCardType> | undefined;
   }>(() => {
     const samples: SampleRecord = {};
     const mismatchedIds: string[] = [];
+    const cardTypesFromStore = new Set<z.infer<typeof validCardType>>();
 
     for (const [id, sample] of Object.entries(storeData ?? {})) {
       const parsed = sampleIdDecoder.safeParse(id);
 
       if (!parsed.success) {
         toast.error("Unrecognized sample ID.", {
-          description: `Sample ID ${id} will be removed from store.`,
+          description: `Sample ID ${id} not compatible with the current card. Please check cards or delete the sample record.`,
         });
         mismatchedIds.push(id);
         continue;
@@ -273,15 +277,18 @@ export const useSampleStoreCard = (
 
       if (status === "CardNotFound" || status === "NameNotFound") {
         toast.error(`Unrecognized card for index ${cardIndex}: ${status}.`, {
-          description: `Record for sample ID ${id} will be removed from store.`,
+          description: `Record for sample ID ${id} not compatible with the current card. Please check cards or delete the sample record.`,
         });
         mismatchedIds.push(id);
         continue;
       }
 
-      if (!cardType || parsed.data.type !== cardType) {
+      // Check if the sample type matches the card type
+      const cardTypeFromSample = parsed.data.type;
+      cardTypesFromStore.add(cardTypeFromSample);
+      if (!cardTypeDetected || cardTypeFromSample !== cardTypeDetected) {
         toast.error("Invalid sample ID.", {
-          description: `Sample ID ${id} has type ${parsed.data.type}, which does not match the card type ${cardType}. Sample will be removed from store.`,
+          description: `Sample ID ${id} has type ${parsed.data.type}, which does not match the card type ${cardTypeDetected}. Sample will be removed from store.`,
         });
         mismatchedIds.push(id);
         continue;
@@ -290,39 +297,66 @@ export const useSampleStoreCard = (
       samples[id] = { decodedId: parsed.data, data: sample };
     }
 
-    return { samples, mismatchedIds };
-  }, [storeData, cardIndex, cardType]);
-
-  // Effect to delete mismatched samples from the store
-  useEffect(() => {
-    const currentMismatches = new Set(mismatchedIds);
-
-    for (const id of pendingDeleteSamples.current) {
-      if (!currentMismatches.has(id)) pendingDeleteSamples.current.delete(id);
+    //check if there are multiple card types in the store for this card index
+    if (cardTypesFromStore.size > 1) {
+      toast.error(
+        "Multiple card types detected in store for this card index.",
+        {
+          description: `Card ${cardIndex} has multiple types in the store: ${Array.from(
+            cardTypesFromStore,
+          ).join(", ")}. Please check the cards or delete the sample records.`,
+        },
+      );
     }
 
-    for (const id of mismatchedIds) {
-      if (pendingDeleteSamples.current.has(id)) continue;
-      pendingDeleteSamples.current.add(id);
+    const cardTypeFromStore =
+      cardTypesFromStore.size === 1
+        ? Array.from(cardTypesFromStore)[0]
+        : undefined;
 
-      void deleteSample(id).catch((cause: unknown) => {
-        pendingDeleteSamples.current.delete(id);
-        console.error(`Failed to delete mismatched sample ${id}:`, cause);
-        toast.error(`Failed to remove mismatched sample ${id}.`);
-      });
-    }
-  }, [deleteSample, mismatchedIds]);
+    return { samples, mismatchedIds, cardTypeFromStore };
+  }, [storeData, cardIndex, cardTypeDetected, status]);
 
-  if (status === "Identified" && !cardType) {
+  if (status === "Identified" && !cardTypeDetected) {
     toast.error("Unrecognized card type", {
       description: `Card ${cardIndex} has an unrecognized type in its name: ${cardName}, please check the card and the store.`,
     });
   }
 
+  const deleteCardSamples = useCallback(() => {
+    const idsToDelete = Object.keys(samples);
+    if (mismatchedIds.length > 0) {
+      idsToDelete.push(...mismatchedIds);
+    }
+    if (idsToDelete.length === 0) {
+      toast.error("No samples to delete for this card.");
+      return;
+    }
+    toast.info(
+      `Deleting ${idsToDelete.length} samples for card ${cardIndex}.`,
+      {
+        description: `Deleting samples: ${idsToDelete.join(", ")}`,
+      },
+    );
+
+    void deleteMultipleSamples(idsToDelete).catch((cause: unknown) => {
+      console.error(`Failed to delete samples for card ${cardIndex}:`, cause);
+      toast.error(`Failed to remove samples for card ${cardIndex}.`);
+    });
+  }, [deleteMultipleSamples, samples, mismatchedIds, cardIndex]);
+
+  // Use the card type from the store if there are samples in the store, otherwise use the detected card type from the card name.
+  // This ensures the user can still see the samples before deciding to delete the samples or check (detect) the cards
+  const cardType = cardTypeFromStore ?? cardTypeDetected;
+
   return {
     samples,
-    cardType,
+    cardType: cardType,
     cardName: status === "Identified" ? cardName : undefined,
     cardStatus: status,
+    mismatchedSampleIds: mismatchedIds,
+    deleteCardSamples,
+    isPending,
+    isStoreMismatch: mismatchedIds.length > 0,
   };
 };
