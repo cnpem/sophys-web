@@ -225,7 +225,7 @@ export function PickCardButtonForm({
         size={size}
         {...props}
       >
-        <SquareMousePointerIcon className="size-4" /> Pick card {index}
+        <SquareMousePointerIcon className="size-4" /> Pick card
       </Button>
     </form>
   );
