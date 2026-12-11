@@ -39,7 +39,7 @@ export const name = "setup4_xpcs_acquisition";
 export const schema = z.object({
   acquirePeriod: acquireTimeSchema,
   numExposures: z.coerce.number().int().positive(),
-  detReadout: z.coerce.number().min(0.001).positive().optional(),
+  detReadout: z.coerce.number().min(0.0005).positive().optional(),
   proposal: proposalSchema,
   sampleTag: sampleTagSchema,
 });
@@ -60,7 +60,7 @@ export function Setup4XpcsAquisitionForm({
     defaultValues: {
       acquirePeriod: params?.acquirePeriod ?? 1,
       numExposures: params?.numExposures ?? 1,
-      detReadout: params?.detReadout ?? 0.001,
+      detReadout: params?.detReadout ?? 0.0005,
       proposal: params?.proposal ?? userData?.proposal ?? "",
       sampleTag: params?.sampleTag ?? "",
     },
@@ -179,7 +179,7 @@ export function Setup4XpcsAquisitionForm({
               className="whitespace-nowrap"
             >
               <FieldLabel htmlFor={field.name}>
-                Detector Readout Time
+                Detector Readout
                 <InfoTooltip>
                   <FieldDescription>
                     The time for the readout of the detector in seconds.
