@@ -12,6 +12,8 @@ export const env = createEnv({
     REDIS_URL: z.string().url().optional(),
     PREFECT_API_URL: z.string().url().optional(),
     PREFECT_API_AUTH_STRING: z.string().min(1).optional(),
+    TILED_URL: z.string().url().optional(),
+    TILED_API_KEY: z.string().optional(),
   },
   client: {},
   experimental__runtimeEnv: {},

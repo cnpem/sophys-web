@@ -153,6 +153,8 @@ class TiledClient implements ITiledClient {
 
   async getTable({ path, columns }: { path: string; columns?: string[] }) {
     const actionUrl = "/table/full";
+    // the real query parameter for the columns array is "column", not "columns"
+    // but we expose columns to the user for better representation of the array of columns
     const queryParameters = columns ? { column: columns } : undefined;
     const fullUrl = generateFullUrl(
       this.baseUrl,
