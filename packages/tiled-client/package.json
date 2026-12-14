@@ -19,8 +19,7 @@
     "generate-from-spec": "orval --config src/config/orval.config.ts"
   },
   "dependencies": {
-    "zod": "catalog:",
-    "zod-fetch": "^0.1.1"
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@sophys-web/eslint-config": "workspace:*",
