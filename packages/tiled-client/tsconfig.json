@@ -1,0 +1,13 @@
+{
+  "extends": "@sophys-web/typescript-config/internal-package.json",
+  "include": ["src"],
+  "exclude": ["node_modules"],
+  "compilerOptions": {
+    "declaration": true,
+    "declarationMap": true,
+    "emitDeclarationOnly": true,
+    "noEmit": false,
+    "outDir": "${configDir}/dist",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"]
+  }
+}

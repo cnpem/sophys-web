@@ -9,6 +9,7 @@ import { runEngineRouter } from "./router/httpserver/run-engine";
 import { statusRouter } from "./router/httpserver/status";
 import { prefectRouter } from "./router/prefect/variables";
 import { redisHashStore } from "./router/redisHashStore";
+import { tiledRouter } from "./router/tiled";
 import { createTRPCRouter } from "./trpc";
 
 export const appRouter = createTRPCRouter({
@@ -28,6 +29,7 @@ export const appRouter = createTRPCRouter({
   prefect: {
     variable: prefectRouter,
   } as const,
+  tiled: tiledRouter,
 });
 
 // export type definition of API
