@@ -1,5 +1,11 @@
 # @sophys-web/api
 
+## 0.5.0
+
+### Minor Changes
+
+- 9f6d37b: Update redis store route and client hook adding support for deleting multiple samples at once. This is useful for deleting a group of samples.
+
 ## 0.4.0
 
 ### Minor Changes

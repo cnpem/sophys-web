@@ -1,5 +1,19 @@
 # @sophys-web/spu-ui
 
+## 0.8.0
+
+### Minor Changes
+
+- a50f8ac: Adding 'takeCapillaryPhoto' ('true'or 'false') to setup1 single acquisition plan.
+- cc2c1b7: Setup2: Provides the option to see conflicts between the card type (detected by the robot) and the card type saved in the database in the sample store. The user can now decide whether to keep the sample registers and re check the card type (using the "detect cards" plan) or to delete the sample registers and re register the samples with the correct card type.
+
+### Patch Changes
+
+- Updated dependencies [9f6d37b]
+  - @sophys-web/api-client@0.5.0
+  - @sophys-web/api@0.5.0
+  - @sophys-web/widgets@0.9.1
+
 ## 0.7.0
 
 ### Minor Changes
