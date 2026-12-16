@@ -704,6 +704,9 @@ importers:
       '@sophys-web/auth':
         specifier: workspace:*
         version: link:../auth
+      '@sophys-web/tiled-client':
+        specifier: workspace:*
+        version: link:../tiled-client
       '@t3-oss/env-nextjs':
         specifier: ^0.10.1
         version: 0.10.1(typescript@5.8.3)(zod@3.24.2)
@@ -903,6 +906,25 @@ importers:
       '@types/react-dom':
         specifier: catalog:react19
         version: 19.1.2(@types/react@19.1.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 5.8.3
+
+  packages/tiled-client:
+    dependencies:
+      zod:
+        specifier: 'catalog:'
+        version: 3.24.2
+    devDependencies:
+      '@sophys-web/eslint-config':
+        specifier: workspace:*
+        version: link:../../tooling/eslint
+      '@sophys-web/prettier-config':
+        specifier: workspace:*
+        version: link:../../tooling/prettier
+      '@sophys-web/typescript-config':
+        specifier: workspace:*
+        version: link:../../tooling/typescript
       typescript:
         specifier: 'catalog:'
         version: 5.8.3

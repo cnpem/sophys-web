@@ -24,9 +24,14 @@ import {
   TableRow,
 } from "@sophys-web/ui/table";
 import { DataTablePagination } from "@sophys-web/widgets/data-table/table-pagination";
-import { columns } from "./columns";
+import type { HistoryTableColumns } from "./columns";
+import { columns as defaultColumns } from "./columns";
 
-export function DataTable() {
+export function DataTable({
+  columns = defaultColumns,
+}: {
+  columns?: HistoryTableColumns;
+}) {
   const { data, isPending } = api.httpserver.history.get.useQuery();
 
   const tableColumns = useMemo(
@@ -39,7 +44,7 @@ export function DataTable() {
             ),
           }))
         : columns,
-    [isPending],
+    [isPending, columns],
   );
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [sorting, setSorting] = useState<SortingState>([]);
